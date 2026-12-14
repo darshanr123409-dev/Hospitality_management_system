@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% block title %}Appointments{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">+</span>
+      <span class="sidebar-brand-text">Hospital MS</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">A</div>
+      <div>
+        <div class="sidebar-user-name">Admin</div>
+        <div class="sidebar-user-role">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> <span>Overview</span>
+      </a>
+      <a href="{% url 'admin_panel:doctors' %}" class="{% if active == 'doctors' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i> <span>Doctors</span>
+      </a>
+      <a href="{% url 'admin_panel:patients' %}" class="{% if active == 'patients' %}active{% endif %}">
+        <i class="bi bi-people"></i> <span>Patients</span>
+      </a>
+      <a href="{% url 'admin_panel:appointments' %}" class="{% if active == 'appointments' %}active{% endif %}">
+        <i class="bi bi-calendar-check"></i> <span>Appointments</span>
+      </a>
+      <a href="{% url 'admin_panel:admissions' %}" class="{% if active == 'admissions' %}active{% endif %}">
+        <i class="bi bi-hospital"></i> <span>Admissions</span>
+      </a>
+      <div class="sidebar-section-label">MANAGEMENT</div>
+      <a href="{% url 'admin_panel:rooms' %}" class="{% if active == 'rooms' %}active{% endif %}">
+        <i class="bi bi-door-open"></i> <span>Rooms &amp; Beds</span>
+      </a>
+      <a href="{% url 'admin_panel:billing' %}" class="{% if active == 'billing' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> <span>Billing</span>
+      </a>
+      <a href="{% url 'admin_panel:pharmacy' %}" class="{% if active == 'pharmacy' %}active{% endif %}">
+        <i class="bi bi-capsule"></i> <span>Pharmacy</span>
+      </a>
+      <a href="{% url 'admin_panel:reports' %}" class="{% if active == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> <span>Reports &amp; Stats</span>
+      </a>
+      <div class="sidebar-section-label">ACCOUNT</div>
+      <a href="{% url 'accounts:profile' %}"><i class="bi bi-gear"></i> <span>Settings</span></a>
+      <a href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="app-main">
+    <div class="app-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+      <div class="topbar-title">Appointments</div>
+      <div class="topbar-actions">
+        <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Django Messages -->
+      {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Page header -->
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h4 class="fw-bold mb-1" style="color:#1e293b;">Doctor Appointments</h4>
+          <p class="text-muted mb-0 small">Review, approve, and manage all patient-doctor consultations</p>
+        </div>
+        <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#bookApptModal">
+          <i class="bi bi-plus-lg"></i> Book Appointment
+        </button>
+      </div>
+
+      <!-- Filter Stats Strip -->
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-sm btn-outline-secondary status-tab-btn active" onclick="filterByStatus('all', this)">
+          All Consultations <span class="badge bg-secondary ms-1">{{ total_count }}</span>
+        </button>
+        <button class="btn btn-sm btn-outline-success status-tab-btn" onclick="filterByStatus('Confirmed', this)">
+          Confirmed <span class="badge bg-success ms-1">{{ confirmed_count }}</span>
+        </button>
+        <button class="btn btn-sm btn-outline-warning status-tab-btn" onclick="filterByStatus('Pending', this)">
+          Pending <span class="badge bg-warning text-dark ms-1">{{ pending_count }}</span>
+        </button>
+        <button class="btn btn-sm btn-outline-danger status-tab-btn" onclick="filterByStatus('Cancelled', this)">
+          Cancelled <span class="badge bg-danger ms-1">{{ cancelled_count }}</span>
+        </button>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card rounded-3 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3 px-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-8">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="apptSearchInput" class="form-control border-start-0 ps-0" placeholder="Search by patient, doctor, or symptoms..." onkeyup="filterApptTable()">
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <input type="date" id="apptDateFilter" class="form-control form-control-sm" onchange="filterApptTable()">
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0" id="appointmentsTable">
+              <thead style="background:#f8fafc;">
+                <tr>
+                  <th class="px-4 py-3 text-muted small fw-semibold">#</th>
+                  <th class="py-3 text-muted small fw-semibold">Patient Name</th>
+                  <th class="py-3 text-muted small fw-semibold">Specialist Doctor</th>
+                  <th class="py-3 text-muted small fw-semibold">Date &amp; Time</th>
+                  <th class="py-3 text-muted small fw-semibold">Type</th>
+                  <th class="py-3 text-muted small fw-semibold">Status</th>
+                  <th class="py-3 text-muted small fw-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for appt in appointments %}
+                <tr class="appt-row" data-status="{{ appt.status }}" data-date="{{ appt.appointment_date|date:'Y-m-d' }}">
+                  <td class="px-4 py-3 text-muted">{{ forloop.counter }}</td>
+                  <td class="py-3">
+                    <div class="fw-semibold text-dark">{{ appt.patient.name }}</div>
+                    <small class="text-muted">{{ appt.patient.phone }}</small>
+                  </td>
+                  <td class="py-3 text-muted">
+                    <div class="fw-semibold text-dark">{{ appt.doctor.name }}</div>
+                    <small class="text-secondary">{{ appt.doctor.department }}</small>
+                  </td>
+                  <td class="py-3 text-muted">
+                    <div>{{ appt.appointment_date }}</div>
+                    <small class="text-muted">{{ appt.appointment_time }}</small>
+                  </td>
+                  <td class="py-3 text-muted">
+                    <span class="badge bg-light text-dark border">{{ appt.appointment_type }}</span>
+                  </td>
+                  <td class="py-3">
+                    {% if appt.status == 'Confirmed' %}
+                    <span class="badge bg-success">Confirmed</span>
+                    {% elif appt.status == 'Pending' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif appt.status == 'Cancelled' %}
+                    <span class="badge bg-danger">Cancelled</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ appt.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-3">
+                    {% if appt.status == 'Pending' %}
+                    <a href="{% url 'admin_panel:appointment_status' appt.id 'Confirmed' %}" class="btn btn-sm btn-success me-1" style="font-size:.75rem;" title="Approve Appointment">
+                      <i class="bi bi-check-lg"></i> Approve
+                    </a>
+                    <a href="{% url 'admin_panel:appointment_status' appt.id 'Cancelled' %}" class="btn btn-sm btn-danger" style="font-size:.75rem;" title="Reject Appointment">
+                      <i class="bi bi-x-lg"></i> Reject
+                    </a>
+                    {% elif appt.status == 'Confirmed' %}
+                    <a href="{% url 'admin_panel:appointment_status' appt.id 'Cancelled' %}" class="btn btn-sm btn-outline-danger" style="font-size:.75rem;">
+                      <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                    {% else %}
+                    <a href="{% url 'admin_panel:appointment_status' appt.id 'Confirmed' %}" class="btn btn-sm btn-outline-success" style="font-size:.75rem;">
+                      <i class="bi bi-arrow-clockwise"></i> Re-open
+                    </a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">No appointments found in database.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="bookApptModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <form method="post" action="{% url 'admin_panel:appointment_book' %}">
+        {% csrf_token %}
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fs-6"><i class="bi bi-calendar-plus me-2"></i>Book New Consultation</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Patient Name <span class="text-danger">*</span></label>
+            <select name="patient_id" class="form-select" required>
+              {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.name }} ({{ p.phone }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Specialist Doctor <span class="text-danger">*</span></label>
+            <select name="doctor_id" class="form-select" required>
+              {% for d in doctors %}
+              <option value="{{ d.id }}">{{ d.name }} — {{ d.specialty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Date <span class="text-danger">*</span></label>
+              <input type="date" name="appointment_date" class="form-control" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Time Slot</label>
+              <select name="appointment_time" class="form-select">
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM" selected>10:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="02:00 PM">02:00 PM</option>
+                <option value="04:00 PM">04:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Appointment Type</label>
+            <select name="appointment_type" class="form-select">
+              <option value="General Consultation">General Consultation</option>
+              <option value="Follow-up Visit">Follow-up Visit</option>
+              <option value="Routine Checkup">Routine Checkup</option>
+              <option value="Emergency Consultation">Emergency Consultation</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Symptoms / Problem Description</label>
+            <textarea name="symptoms" class="form-control" rows="2" placeholder="Brief clinical notes..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary px-3">Confirm Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStatusFilter = 'all';
+
+function filterByStatus(status, btn) {
+  currentStatusFilter = status;
+  document.querySelectorAll('.status-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterApptTable();
+}
+
+function filterApptTable() {
+  const search = document.getElementById('apptSearchInput').value.toLowerCase();
+  const date = document.getElementById('apptDateFilter').value;
+  
+  const rows = document.querySelectorAll('.appt-row');
+  rows.forEach(row => {
+    const text = row.innerText.toLowerCase();
+    const rowStatus = row.getAttribute('data-status') || '';
+    const rowDate = row.getAttribute('data-date') || '';
+    
+    const matchesSearch = text.includes(search);
+    const matchesStatus = currentStatusFilter === 'all' || rowStatus === currentStatusFilter;
+    const matchesDate = !date || rowDate === date;
+    
+    row.style.display = (matchesSearch && matchesStatus && matchesDate) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacy Inventory{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">+</span>
+      <span class="sidebar-brand-text">Hospital MS</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">A</div>
+      <div>
+        <div class="sidebar-user-name">Admin</div>
+        <div class="sidebar-user-role">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> <span>Overview</span>
+      </a>
+      <a href="{% url 'admin_panel:doctors' %}" class="{% if active == 'doctors' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i> <span>Doctors</span>
+      </a>
+      <a href="{% url 'admin_panel:patients' %}" class="{% if active == 'patients' %}active{% endif %}">
+        <i class="bi bi-people"></i> <span>Patients</span>
+      </a>
+      <a href="{% url 'admin_panel:appointments' %}" class="{% if active == 'appointments' %}active{% endif %}">
+        <i class="bi bi-calendar-check"></i> <span>Appointments</span>
+      </a>
+      <a href="{% url 'admin_panel:admissions' %}" class="{% if active == 'admissions' %}active{% endif %}">
+        <i class="bi bi-hospital"></i> <span>Admissions</span>
+      </a>
+      <div class="sidebar-section-label">MANAGEMENT</div>
+      <a href="{% url 'admin_panel:rooms' %}" class="{% if active == 'rooms' %}active{% endif %}">
+        <i class="bi bi-door-open"></i> <span>Rooms &amp; Beds</span>
+      </a>
+      <a href="{% url 'admin_panel:billing' %}" class="{% if active == 'billing' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> <span>Billing</span>
+      </a>
+      <a href="{% url 'admin_panel:pharmacy' %}" class="{% if active == 'pharmacy' %}active{% endif %}">
+        <i class="bi bi-capsule"></i> <span>Pharmacy</span>
+      </a>
+      <a href="{% url 'admin_panel:reports' %}" class="{% if active == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> <span>Reports &amp; Stats</span>
+      </a>
+      <div class="sidebar-section-label">ACCOUNT</div>
+      <a href="{% url 'accounts:profile' %}"><i class="bi bi-gear"></i> <span>Settings</span></a>
+      <a href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="app-main">
+    <div class="app-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+      <div class="topbar-title">Pharmacy &amp; Medicine Inventory</div>
+      <div class="topbar-actions">
+        <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Django Messages -->
+      {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Low Stock Alerts Banner -->
+      {% if low_stock_meds %}
+      <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+        <div>
+          <strong class="d-block">Low Stock Inventory Alert!</strong>
+          <span class="small">The following medicines require immediate procurement:
+            {% for m in low_stock_meds %}
+            <strong>{{ m.name }}</strong> (Only {{ m.stock }} units left){% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </span>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Page header -->
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h4 class="fw-bold mb-1" style="color:#1e293b;">Medicine Stock &amp; Formulary</h4>
+          <p class="text-muted mb-0 small">Track drug batches, expiry dates, and automated low-stock warnings</p>
+        </div>
+        <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addMedicineModal">
+          <i class="bi bi-plus-lg"></i> Add Medicine
+        </button>
+      </div>
+
+      <!-- Table Card -->
+      <div class="card rounded-3 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3 px-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-8">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="medicineSearchInput" class="form-control border-start-0 ps-0" placeholder="Search by medicine name or manufacturer..." onkeyup="filterMedicineTable()">
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <select id="medicineCategoryFilter" class="form-select form-select-sm" onchange="filterMedicineTable()">
+                <option value="">All Categories</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Capsule">Capsule</option>
+                <option value="Syrup">Syrup</option>
+                <option value="Injection">Injection</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0" id="medicinesTable">
+              <thead style="background:#f8fafc;">
+                <tr>
+                  <th class="px-4 py-3 text-muted small fw-semibold">#</th>
+                  <th class="py-3 text-muted small fw-semibold">Medicine Name</th>
+                  <th class="py-3 text-muted small fw-semibold">Category</th>
+                  <th class="py-3 text-muted small fw-semibold">Price / Unit</th>
+                  <th class="py-3 text-muted small fw-semibold">Stock Count</th>
+                  <th class="py-3 text-muted small fw-semibold">Expiry Date</th>
+                  <th class="py-3 text-muted small fw-semibold">Status</th>
+                  <th class="py-3 text-muted small fw-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for med in medicines %}
+                <tr class="medicine-row" data-category="{{ med.category }}">
+                  <td class="px-4 py-3 text-muted">{{ forloop.counter }}</td>
+                  <td class="py-3">
+                    <div class="fw-semibold text-dark">{{ med.name }}</div>
+                    <small class="text-muted">{{ med.manufacturer }} · Batch {{ med.batch_number }}</small>
+                  </td>
+                  <td class="py-3">
+                    <span class="badge bg-light text-dark border">{{ med.category }}</span>
+                  </td>
+                  <td class="py-3 fw-semibold text-dark">₹{{ med.price|floatformat:0 }}</td>
+                  <td class="py-3">
+                    <strong class="{% if med.stock < 20 %}text-danger{% else %}text-dark{% endif %} fs-6">
+                      {{ med.stock }}
+                    </strong> units
+                  </td>
+                  <td class="py-3 text-muted">{{ med.expiry_date }}</td>
+                  <td class="py-3">
+                    {% if med.stock <= 0 %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                    {% elif med.stock < 20 %}
+                    <span class="badge bg-warning text-dark">Low Stock</span>
+                    {% else %}
+                    <span class="badge bg-success">In Stock</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-3">
+                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delMedModal{{ med.id }}" title="Delete from Formulary">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Delete Medicine Modal -->
+                <div class="modal fade" id="delMedModal{{ med.id }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content border-0 shadow">
+                      <div class="modal-body p-4 text-center">
+                        <i class="bi bi-exclamation-triangle fs-1 text-danger mb-2 d-block"></i>
+                        <h6 class="fw-bold mb-2">Remove Medicine?</h6>
+                        <p class="small text-muted mb-3">Remove <strong>{{ med.name }}</strong> from pharmacy inventory?</p>
+                        <form method="post" action="{% url 'admin_panel:medicine_delete' med.id %}">
+                          {% csrf_token %}
+                          <div class="d-flex gap-2 justify-content-center">
+                            <button type="button" class="btn btn-sm btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-sm btn-danger px-3">Delete</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center py-4 text-muted">No medicines in pharmacy stock.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Medicine Modal -->
+<div class="modal fade" id="addMedicineModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <form method="post" action="{% url 'admin_panel:medicine_add' %}">
+        {% csrf_token %}
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fs-6"><i class="bi bi-capsule me-2"></i>Add Medicine to Stock</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Medicine Formulation Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Paracetamol 650mg" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Dosage Category</label>
+              <select name="category" class="form-select">
+                <option value="Tablet">Tablet</option>
+                <option value="Capsule">Capsule</option>
+                <option value="Syrup">Syrup</option>
+                <option value="Injection">Injection</option>
+                <option value="Ointment">Ointment</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Manufacturer / Brand</label>
+              <input type="text" name="manufacturer" class="form-control" placeholder="Cipla / Sun Pharma" value="Sun Pharma">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Price Per Unit (₹)</label>
+              <input type="number" name="price" class="form-control" value="50" step="0.5">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Initial Stock Units</label>
+              <input type="number" name="stock" class="form-control" value="100">
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Batch Number</label>
+              <input type="text" name="batch_number" class="form-control" value="BCH-2026">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Expiry Date <span class="text-danger">*</span></label>
+              <input type="date" name="expiry_date" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary px-3">Add to Formulary</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterMedicineTable() {
+  const search = document.getElementById('medicineSearchInput').value.toLowerCase();
+  const category = document.getElementById('medicineCategoryFilter').value.toLowerCase();
+  
+  const rows = document.querySelectorAll('.medicine-row');
+  rows.forEach(row => {
+    const text = row.innerText.toLowerCase();
+    const rowCat = (row.getAttribute('data-category') || '').toLowerCase();
+    
+    const matchesSearch = text.includes(search);
+    const matchesCat = !category || rowCat.includes(category);
+    
+    row.style.display = (matchesSearch && matchesCat) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

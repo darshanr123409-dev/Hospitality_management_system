@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Hospital Management System{% endblock %}
+
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background:#f0f4f8;min-height:100vh;">
+
+  <!-- Page Header -->
+  <div class="d-flex align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0" style="color:#1e293b;">
+        <i class="bi bi-person-circle me-2" style="color:#2563eb;"></i>My Profile
+      </h4>
+      <p class="text-muted mb-0" style="font-size:0.875rem;">Manage your personal information</p>
+    </div>
+  </div>
+
+  <!-- Django Messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {% if message.tags == 'error' %}
+          <i class="bi bi-exclamation-circle-fill me-2"></i>
+        {% elif message.tags == 'success' %}
+          <i class="bi bi-check-circle-fill me-2"></i>
+        {% else %}
+          <i class="bi bi-info-circle-fill me-2"></i>
+        {% endif %}
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4">
+
+    <!-- Left: Profile Card -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100" style="border-radius:1rem;">
+        <div class="card-body text-center p-4">
+
+          <!-- Avatar (initials) -->
+          <div class="mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold text-white"
+               style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e3a5f);
+                      font-size:2rem;letter-spacing:1px;">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          </div>
+
+          <!-- Name -->
+          <h5 class="fw-bold mb-1" style="color:#1e293b;">
+            {{ user.get_full_name|default:user.username }}
+          </h5>
+
+          <!-- Username -->
+          <p class="text-muted mb-2" style="font-size:0.875rem;">@{{ user.username }}</p>
+
+          <!-- Role Badge -->
+          <span class="badge px-3 py-2 rounded-pill mb-3"
+                style="font-size:0.8rem;
+                       {% if user.role == 'ADMIN' %}background:#ef4444;
+                       {% elif user.role == 'DOCTOR' %}background:#2563eb;
+                       {% else %}background:#10b981;{% endif %}
+                       color:#fff;">
+            <i class="bi
+              {% if user.role == 'ADMIN' %}bi-shield-fill
+              {% elif user.role == 'DOCTOR' %}bi-hospital-fill
+              {% else %}bi-person-fill{% endif %} me-1"></i>
+            {{ user.role|title }}
+          </span>
+
+          <hr style="border-color:#e2e8f0;">
+
+          <!-- Info rows -->
+          <div class="text-start">
+
+            <div class="d-flex align-items-center mb-3">
+              <div class="d-flex align-items-center justify-content-center rounded-2 me-3"
+                   style="width:36px;height:36px;background:#eff6ff;flex-shrink:0;">
+                <i class="bi bi-envelope-fill" style="color:#2563eb;font-size:0.9rem;"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Email</p>
+                <p class="fw-medium mb-0" style="color:#1e293b;font-size:0.875rem;word-break:break-all;">
+                  {{ user.email|default:"Not set" }}
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center mb-3">
+              <div class="d-flex align-items-center justify-content-center rounded-2 me-3"
+                   style="width:36px;height:36px;background:#f0fdf4;flex-shrink:0;">
+                <i class="bi bi-telephone-fill" style="color:#10b981;font-size:0.9rem;"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Mobile</p>
+                <p class="fw-medium mb-0" style="color:#1e293b;font-size:0.875rem;">
+                  {{ user.mobile|default:"Not set" }}
+                </p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+              <div class="d-flex align-items-center justify-content-center rounded-2 me-3"
+                   style="width:36px;height:36px;background:#fffbeb;flex-shrink:0;">
+                <i class="bi bi-geo-alt-fill" style="color:#f59e0b;font-size:0.9rem;"></i>
+              </div>
+              <div>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Address</p>
+                <p class="fw-medium mb-0" style="color:#1e293b;font-size:0.875rem;">
+                  {{ user.address|default:"Not set" }}
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <hr style="border-color:#e2e8f0;">
+
+          <!-- Account joined -->
+          <p class="text-muted mb-0" style="font-size:0.8rem;">
+            <i class="bi bi-calendar3 me-1"></i>
+            Member since {{ user.date_joined|date:"M Y" }}
+          </p>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Edit Form -->
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm" style="border-radius:1rem;">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4" style="border-radius:1rem 1rem 0 0;">
+          <h5 class="fw-bold mb-1" style="color:#1e293b;">
+            <i class="bi bi-pencil-square me-2" style="color:#2563eb;"></i>Edit Profile
+          </h5>
+          <p class="text-muted mb-3" style="font-size:0.875rem;">Update your personal information below</p>
+          <hr class="mt-0" style="border-color:#e2e8f0;">
+        </div>
+
+        <div class="card-body px-4 pb-4">
+          <form action="" method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- First Name + Last Name -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="first_name" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  id="first_name"
+                  name="first_name"
+                  class="form-control"
+                  value="{{ user.first_name }}"
+                  placeholder="Enter first name"
+                  style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;"
+                >
+              </div>
+              <div class="col-md-6">
+                <label for="last_name" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  id="last_name"
+                  name="last_name"
+                  class="form-control"
+                  value="{{ user.last_name }}"
+                  placeholder="Enter last name"
+                  style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;"
+                >
+              </div>
+            </div>
+
+            <!-- Username (read-only) -->
+            <div class="mb-3">
+              <label for="username_display" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                <i class="bi bi-person me-1" style="color:#64748b;"></i>Username
+                <span class="badge bg-secondary ms-1" style="font-size:0.7rem;">Read-only</span>
+              </label>
+              <input
+                type="text"
+                id="username_display"
+                class="form-control"
+                value="{{ user.username }}"
+                disabled
+                style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;background:#f8fafc;color:#64748b;"
+              >
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="email" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                <i class="bi bi-envelope me-1" style="color:#2563eb;"></i>Email Address
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control"
+                value="{{ user.email }}"
+                placeholder="Enter your email"
+                style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;"
+              >
+            </div>
+
+            <!-- Mobile -->
+            <div class="mb-3">
+              <label for="mobile" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                <i class="bi bi-telephone me-1" style="color:#10b981;"></i>Mobile Number
+              </label>
+              <input
+                type="tel"
+                id="mobile"
+                name="mobile"
+                class="form-control"
+                value="{{ user.mobile }}"
+                placeholder="Enter your mobile number"
+                style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;"
+              >
+            </div>
+
+            <!-- Role (read-only display) -->
+            <div class="mb-3">
+              <label class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                <i class="bi bi-person-badge me-1" style="color:#f59e0b;"></i>Role
+                <span class="badge bg-secondary ms-1" style="font-size:0.7rem;">Read-only</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                value="{{ user.role|title }}"
+                disabled
+                style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;background:#f8fafc;color:#64748b;"
+              >
+            </div>
+
+            <!-- Address -->
+            <div class="mb-4">
+              <label for="address" class="form-label fw-medium" style="color:#1e293b;font-size:0.875rem;">
+                <i class="bi bi-geo-alt me-1" style="color:#f59e0b;"></i>Address
+              </label>
+              <textarea
+                id="address"
+                name="address"
+                class="form-control"
+                rows="3"
+                placeholder="Enter your address"
+                style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;resize:none;"
+              >{{ user.address }}</textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn px-4 py-2 fw-semibold"
+                      style="background:#2563eb;color:#fff;border:none;border-radius:0.5rem;
+                             transition:background 0.2s;"
+                      onmouseover="this.style.background='#1d4ed8'"
+                      onmouseout="this.style.background='#2563eb'">
+                <i class="bi bi-save me-2"></i>Save Changes
+              </button>
+              <a href="javascript:history.back()" class="btn btn-outline-secondary px-4 py-2 fw-semibold"
+                 style="border-radius:0.5rem;">
+                <i class="bi bi-arrow-left me-2"></i>Back
+              </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Security Card -->
+      <div class="card border-0 shadow-sm mt-4" style="border-radius:1rem;">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-1" style="color:#1e293b;">
+            <i class="bi bi-shield-lock me-2" style="color:#ef4444;"></i>Security
+          </h6>
+          <p class="text-muted mb-3" style="font-size:0.875rem;">Manage your account password and security settings</p>
+          <a href="#" class="btn btn-outline-danger btn-sm px-3"
+             style="border-radius:0.5rem;">
+            <i class="bi bi-key me-2"></i>Change Password
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

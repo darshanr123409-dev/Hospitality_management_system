@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Hospital Management System{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center min-vh-100"
+     style="background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); padding: 2rem 1rem;">
+
+  <div class="card border-0 shadow-lg w-100" style="max-width: 420px; border-radius: 1rem;">
+    <div class="card-body p-4 p-md-5">
+
+      <!-- HMS Logo -->
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px;background:#2563eb;border-radius:16px;">
+          <i class="bi bi-plus-lg text-white" style="font-size:2rem;"></i>
+        </div>
+        <h5 class="fw-bold mb-0" style="color:#1e3a5f;">Hospital Management System</h5>
+        <p class="text-muted small mb-0">Your trusted healthcare partner</p>
+      </div>
+
+      <h4 class="fw-semibold text-center mb-4" style="color:#1e293b;">Sign in to your account</h4>
+
+      <!-- Django Messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 px-3" role="alert"
+               style="font-size:0.875rem;">
+            {% if message.tags == 'error' %}
+              <i class="bi bi-exclamation-circle-fill me-1"></i>
+            {% elif message.tags == 'success' %}
+              <i class="bi bi-check-circle-fill me-1"></i>
+            {% else %}
+              <i class="bi bi-info-circle-fill me-1"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Login Form -->
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="mb-3">
+          <label for="username" class="form-label fw-medium" style="color:#1e293b;font-size:0.9rem;">
+            <i class="bi bi-person me-1" style="color:#2563eb;"></i>Username
+          </label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control form-control-md"
+            placeholder="Enter your username"
+            required
+            autocomplete="username"
+            style="border-color:#e2e8f0;border-radius:0.5rem;padding:0.6rem 0.9rem;"
+          >
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label fw-medium" style="color:#1e293b;font-size:0.9rem;">
+            <i class="bi bi-lock me-1" style="color:#2563eb;"></i>Password
+          </label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+              style="border-color:#e2e8f0;border-radius:0.5rem 0 0 0.5rem;padding:0.6rem 0.9rem;"
+            >
+            <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                    style="border-color:#e2e8f0;border-radius:0 0.5rem 0.5rem 0;"
+                    onclick="togglePwd()">
+              <i class="bi bi-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me + Forgot Password -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember"
+                   style="border-color:#2563eb;">
+            <label class="form-check-label text-muted" for="remember" style="font-size:0.875rem;">
+              Remember me
+            </label>
+          </div>
+          <a href="#" class="text-decoration-none" style="color:#2563eb;font-size:0.875rem;">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn w-100 fw-semibold py-2"
+                style="background:#2563eb;color:#fff;border:none;border-radius:0.5rem;font-size:1rem;
+                       transition:background 0.2s;"
+                onmouseover="this.style.background='#1d4ed8'"
+                onmouseout="this.style.background='#2563eb'">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </button>
+      </form>
+
+      <!-- Register Link -->
+      <p class="text-center mt-4 mb-3 text-muted" style="font-size:0.9rem;">
+        Don't have an account?
+        <a href="{% url 'accounts:signup' %}" class="fw-semibold text-decoration-none" style="color:#2563eb;">
+          Register here
+        </a>
+      </p>
+
+      <!-- 1-Click Demo Login -->
+      <div class="pt-3 border-top text-center">
+        <small class="text-muted fw-semibold d-block mb-2">⚡ 1-Click Demo Testing Accounts:</small>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-sm btn-outline-primary px-3 rounded-pill" onclick="quickFill('admin', 'admin123')">
+            <i class="bi bi-shield-lock me-1"></i>Admin
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-success px-3 rounded-pill" onclick="quickFill('dr_smith', 'doctor123')">
+            <i class="bi bi-person-badge me-1"></i>Doctor
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary px-3 rounded-pill" onclick="quickFill('rahul_sharma', 'patient123')">
+            <i class="bi bi-person me-1"></i>Patient
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function togglePwd() {
+    const pwdInput = document.getElementById('password');
+    const eyeIcon  = document.getElementById('eyeIcon');
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      eyeIcon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+      pwdInput.type = 'password';
+      eyeIcon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+  }
+
+  function quickFill(user, pass) {
+    document.getElementById('username').value = user;
+    document.getElementById('password').value = pass;
+    document.querySelector('form').submit();
+  }
+</script>
+{% endblock %}

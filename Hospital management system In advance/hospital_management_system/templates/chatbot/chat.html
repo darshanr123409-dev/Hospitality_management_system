@@ -1,0 +1,232 @@
+{% extends 'base.html' %} {% block title %}Hospital AI Assistant{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="card rounded-3 shadow border-0 overflow-hidden">
+        <!-- Header -->
+        <div
+          class="card-header p-4 text-white d-flex align-items-center justify-content-between"
+          style="background: linear-gradient(135deg, #1e3a5f, #2563eb)"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+              style="
+                width: 48px;
+                height: 48px;
+                background: rgba(255, 255, 255, 0.2);
+                font-size: 1.4rem;
+              "
+            >
+              🤖
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">MediCore AI Assistant</h5>
+              <small class="text-white-50"
+                ><i
+                  class="bi bi-circle-fill text-success"
+                  style="font-size: 8px"
+                ></i>
+                Online 24/7 Hospital Healthcare Guide</small
+              >
+            </div>
+          </div>
+          <a
+            href="{% url 'home' %}"
+            class="btn btn-sm btn-light rounded-pill px-3"
+          >
+            <i class="bi bi-house me-1"></i> Home
+          </a>
+        </div>
+
+        <!-- Suggestion Chips -->
+        <div
+          class="p-3 bg-light border-bottom d-flex flex-wrap gap-2 align-items-center"
+        >
+          <small class="text-muted fw-semibold me-1">Quick prompts:</small>
+          <button
+            class="btn btn-sm btn-white bg-white border rounded-pill prompt-chip"
+            onclick="sendPrompt('Available doctors and specialties')"
+          >
+            👨‍⚕️ Find Doctors
+          </button>
+          <button
+            class="btn btn-sm btn-white bg-white border rounded-pill prompt-chip"
+            onclick="sendPrompt('How do I book an appointment?')"
+          >
+            📅 Book Appointment
+          </button>
+          <button
+            class="btn btn-sm btn-white bg-white border rounded-pill prompt-chip"
+            onclick="sendPrompt('Emergency helpline numbers')"
+          >
+            🚨 Emergency Care
+          </button>
+          <button
+            class="btn btn-sm btn-white bg-white border rounded-pill prompt-chip"
+            onclick="sendPrompt('Room and bed availability')"
+          >
+            🛏️ Rooms &amp; Wards
+          </button>
+          <button
+            class="btn btn-sm btn-white bg-white border rounded-pill prompt-chip"
+            onclick="sendPrompt('Hospital visiting hours')"
+          >
+            🕒 Visiting Hours
+          </button>
+        </div>
+
+        <!-- Chat Area -->
+        <div
+          class="card-body p-4"
+          id="chatWindow"
+          style="height: 480px; overflow-y: auto; background: #f8fafc"
+        >
+          <!-- Welcome Message -->
+          <div class="d-flex gap-3 mb-4">
+            <div
+              class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0"
+              style="width: 36px; height: 36px; background: #2563eb"
+            >
+              🤖
+            </div>
+            <div
+              class="p-3 rounded-3 shadow-sm bg-white border"
+              style="max-width: 82%"
+            >
+              <div
+                class="fw-semibold text-primary mb-1"
+                style="font-size: 0.85rem"
+              >
+                MediCore AI Assistant
+              </div>
+              <div
+                class="text-dark"
+                style="font-size: 0.95rem; line-height: 1.6"
+              >
+                Welcome! 👋 I can guide you on hospital facilities, specialist
+                doctors, booking appointments, bed availability, emergency
+                helplines, and pharmacy inventory. How can I assist you today?
+              </div>
+              <small class="text-muted d-block mt-2" style="font-size: 0.75rem"
+                >Just now</small
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="card-footer bg-white border-top p-3">
+          <form id="chatForm" onsubmit="handleChatSubmit(event)">
+            <div class="input-group">
+              <input
+                type="text"
+                id="chatInput"
+                class="form-control py-2 ps-3 border-end-0"
+                placeholder="Type your healthcare question here..."
+                autocomplete="off"
+                required
+              />
+              <button
+                type="submit"
+                id="sendBtn"
+                class="btn btn-primary px-4 d-flex align-items-center gap-2"
+              >
+                <span>Send</span> <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function appendMessage(sender, text, isUser) {
+    const windowEl = document.getElementById("chatWindow");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = isUser
+      ? "d-flex gap-3 mb-4 justify-content-end"
+      : "d-flex gap-3 mb-4";
+
+    const formattedText = text
+      .replace(/\n/g, "<br>")
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(
+        /### (.*?)(<br>|$)/g,
+        '<h6 class="fw-bold text-dark mt-2 mb-1">$1</h6>',
+      )
+      .replace(
+        /• (.*?)(<br>|$)/g,
+        '<div class="d-flex align-items-start gap-2 mb-1"><span>•</span><span>$1</span></div>',
+      );
+
+    if (isUser) {
+      msgDiv.innerHTML = `
+      <div class="p-3 rounded-3 shadow-sm text-white" style="max-width: 80%; background:#2563eb;">
+        <div style="font-size:0.95rem;">${text}</div>
+      </div>
+      <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width:36px;height:36px;background:#1e3a5f;">
+        <i class="bi bi-person-fill"></i>
+      </div>
+    `;
+    } else {
+      msgDiv.innerHTML = `
+      <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width:36px;height:36px;background:#2563eb;">
+        🤖
+      </div>
+      <div class="p-3 rounded-3 shadow-sm bg-white border" style="max-width: 82%;">
+        <div class="fw-semibold text-primary mb-1" style="font-size:0.85rem;">MediCore AI Assistant</div>
+        <div class="text-dark" style="font-size:0.95rem; line-height: 1.6;">${formattedText}</div>
+      </div>
+    `;
+    }
+
+    windowEl.appendChild(msgDiv);
+    windowEl.scrollTop = windowEl.scrollHeight;
+  }
+
+  function sendPrompt(text) {
+    document.getElementById("chatInput").value = text;
+    document.getElementById("chatForm").dispatchEvent(new Event("submit"));
+  }
+
+  async function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    appendMessage("You", message, true);
+    input.value = "";
+
+    const sendBtn = document.getElementById("sendBtn");
+    sendBtn.disabled = true;
+
+    try {
+      const res = await fetch("/chatbot/api/chat/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message }),
+      });
+      const data = await res.json();
+      appendMessage(
+        "Assistant",
+        data.response || "I am currently unable to process your request.",
+        false,
+      );
+    } catch (err) {
+      appendMessage(
+        "Assistant",
+        "Sorry, I had trouble reaching the hospital server. Please try again or call our hotline.",
+        false,
+      );
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+</script>
+{% endblock %}

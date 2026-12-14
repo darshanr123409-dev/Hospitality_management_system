@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<style>
+  body.app-page { background: #f0f4f8; font-family: 'DM Sans', sans-serif; }
+  .app-wrapper { display: flex; min-height: 100vh; }
+  .app-sidebar { width: 220px; min-width: 220px; background: #1e3a5f; color: #cbd5e1; display: flex; flex-direction: column; padding: 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; overflow-y: auto; }
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .sidebar-brand-icon { width: 32px; height: 32px; background: #2563eb; color: #fff; border-radius: 8px; display: grid; place-items: center; font-size: 20px; font-weight: 700; line-height: 1; }
+  .sidebar-brand-text { color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -.3px; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .sidebar-user-avatar { width: 36px; height: 36px; background: #10b981; color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .sidebar-user-name { color: #fff; font-weight: 600; font-size: 13px; line-height: 1.2; }
+  .sidebar-user-role { color: #94a3b8; font-size: 11px; }
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+  .sidebar-section-label { color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 10px 10px 4px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; color: #94a3b8; text-decoration: none; border-radius: 7px; font-size: 13px; margin-bottom: 2px; transition: all .15s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,.07); color: #e2e8f0; }
+  .sidebar-nav a.active { background: #2563eb; color: #fff; font-weight: 600; }
+  .sidebar-nav a i { font-size: 16px; width: 20px; text-align: center; }
+  .app-main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .app-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .app-topbar h5 { margin: 0; font-size: 16px; font-weight: 700; color: #1e293b; }
+  .page-body { padding: 28px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">+</span>
+      <span class="sidebar-brand-text">Hospital MS</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">P</div>
+      <div>
+        <div class="sidebar-user-name">Patient</div>
+        <div class="sidebar-user-role">Patient Portal</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">MY HEALTH</div>
+      <a href="{% url 'patients:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-house"></i> <span>Dashboard</span></a>
+      <a href="{% url 'patients:doctors' %}" class="{% if active == 'doctors' %}active{% endif %}"><i class="bi bi-person-badge"></i> <span>Our Doctors</span></a>
+      <a href="{% url 'patients:book_appointment' %}" class="{% if active == 'book' %}active{% endif %}"><i class="bi bi-calendar-plus"></i> <span>Book Appointment</span></a>
+      <a href="{% url 'patients:appointments' %}" class="{% if active == 'appointments' %}active{% endif %}"><i class="bi bi-calendar-check"></i> <span>My Appointments</span></a>
+      <a href="{% url 'patients:medical_records' %}" class="{% if active == 'records' %}active{% endif %}"><i class="bi bi-file-medical"></i> <span>Medical Records</span></a>
+      <a href="{% url 'patients:invoice' %}" class="{% if active == 'invoice' %}active{% endif %}"><i class="bi bi-receipt"></i> <span>My Invoice</span></a>
+      <div class="sidebar-section-label">ACCOUNT</div>
+      <a href="{% url 'patients:profile' %}" class="{% if active == 'profile' %}active{% endif %}"><i class="bi bi-person-circle"></i> <span>My Profile</span></a>
+      <a href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <div class="app-main">
+    <div class="app-topbar">
+      <h5><i class="bi bi-calendar-plus me-2 text-primary"></i>Book Appointment</h5>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-muted" style="font-size:13px;"><i class="bi bi-calendar3 me-1"></i>Tuesday, September 15, 2026</span>
+        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:34px;height:34px;background:#10b981;">P</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="mb-4">
+        <h4 class="fw-bold text-dark mb-1">Book an Appointment</h4>
+        <p class="text-muted mb-0" style="font-size:14px;">Fill in the form below to schedule your appointment with a doctor</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="bg-white rounded-3 shadow-sm p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-calendar-plus me-2 text-primary"></i>Appointment Details</h6>
+            
+            {% if messages %}
+            <div class="mb-3">
+              {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'patients:book_appointment' %}">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Patient name <span class="text-danger">*</span></label>
+                  <input type="text" name="patient_name" class="form-control" value="{{ patient.name|default:'' }}" placeholder="Enter your registered name" required>
+                  <div class="form-text">Use the same name as your patient profile.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Select Doctor <span class="text-danger">*</span></label>
+                  <select name="doctor_id" class="form-select" required>
+                    <option value="" disabled selected>-- Choose a doctor --</option>
+                    {% for d in doctors %}
+                    <option value="{{ d.id }}">{{ d.name }} — {{ d.specialty }} (Fee: ₹{{ d.consultation_fee|floatformat:0 }})</option>
+                    {% empty %}
+                    <option value="" disabled>No active doctors available</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Appointment Date <span class="text-danger">*</span></label>
+                  <input type="date" name="appointment_date" class="form-control" min="{{ today }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Preferred Time <span class="text-danger">*</span></label>
+                  <select name="appointment_time" class="form-select" required>
+                    <option value="" disabled selected>-- Select time slot --</option>
+                    <option value="09:00 AM">09:00 AM</option>
+                    <option value="09:30 AM">09:30 AM</option>
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="10:30 AM">10:30 AM</option>
+                    <option value="11:00 AM">11:00 AM</option>
+                    <option value="11:30 AM">11:30 AM</option>
+                    <option value="02:00 PM">02:00 PM</option>
+                    <option value="02:30 PM">02:30 PM</option>
+                    <option value="03:00 PM">03:00 PM</option>
+                    <option value="03:30 PM">03:30 PM</option>
+                    <option value="04:00 PM">04:00 PM</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Appointment Type</label>
+                  <div class="d-flex gap-3 mt-1">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="appointment_type" id="consultation" value="General Consultation" checked>
+                      <label class="form-check-label" for="consultation" style="font-size:13px;">Consultation</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="appointment_type" id="followup" value="Follow-up Visit">
+                      <label class="form-check-label" for="followup" style="font-size:13px;">Follow-up</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="appointment_type" id="emergency" value="Emergency Consultation">
+                      <label class="form-check-label" for="emergency" style="font-size:13px;">Emergency</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Symptoms / Reason for Visit <span class="text-danger">*</span></label>
+                  <textarea name="symptoms" class="form-control" rows="4" placeholder="Describe your symptoms or reason for visiting..." required></textarea>
+                  <div class="form-text">Please describe your symptoms clearly to help the doctor prepare.</div>
+                </div>
+                <div class="col-12 pt-2 d-flex align-items-center">
+                  <button type="submit" class="btn btn-primary px-5">
+                    <i class="bi bi-calendar-check me-2"></i>Confirm Appointment Booking
+                  </button>
+                  <a href="{% url 'patients:dashboard' %}" class="btn btn-outline-secondary ms-3">Cancel</a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="col-lg-5">
+          <div class="bg-white rounded-3 shadow-sm p-4 mb-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Appointment Guidelines</h6>
+            <ul class="list-unstyled mb-0" style="font-size:13px;">
+              <li class="d-flex gap-2 mb-3"><i class="bi bi-check-circle-fill text-success mt-1"></i><span>Please arrive 10 minutes before your scheduled appointment time.</span></li>
+              <li class="d-flex gap-2 mb-3"><i class="bi bi-check-circle-fill text-success mt-1"></i><span>Bring any previous medical records or prescriptions if available.</span></li>
+              <li class="d-flex gap-2 mb-3"><i class="bi bi-check-circle-fill text-success mt-1"></i><span>Appointments can be cancelled up to 2 hours before the scheduled time.</span></li>
+              <li class="d-flex gap-2 mb-3"><i class="bi bi-check-circle-fill text-success mt-1"></i><span>You will receive a confirmation notification after booking.</span></li>
+              <li class="d-flex gap-2"><i class="bi bi-check-circle-fill text-success mt-1"></i><span>For emergencies, please call our helpline: <strong>+1 800-MEDICORE</strong></span></li>
+            </ul>
+          </div>
+          <div class="bg-primary bg-opacity-10 rounded-3 p-4">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white" style="width:40px;height:40px;"><i class="bi bi-headset"></i></div>
+              <div>
+                <div class="fw-bold" style="font-size:14px;">Need Help?</div>
+                <div class="text-muted" style="font-size:12px;">Our support team is available 24/7</div>
+              </div>
+            </div>
+            <p class="text-muted mb-2" style="font-size:13px;">Having trouble booking? Contact our support team.</p>
+            <a href="#" class="btn btn-primary btn-sm"><i class="bi bi-telephone me-2"></i>+1 800-MEDICORE</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+

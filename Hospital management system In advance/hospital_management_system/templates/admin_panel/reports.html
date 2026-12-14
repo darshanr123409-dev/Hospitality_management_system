@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Statistics &amp; Reports{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">+</span>
+      <span class="sidebar-brand-text">Hospital MS</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">A</div>
+      <div>
+        <div class="sidebar-user-name">Admin</div>
+        <div class="sidebar-user-role">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <a href="{% url 'admin_panel:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> <span>Overview</span>
+      </a>
+      <a href="{% url 'admin_panel:doctors' %}" class="{% if active == 'doctors' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i> <span>Doctors</span>
+      </a>
+      <a href="{% url 'admin_panel:patients' %}" class="{% if active == 'patients' %}active{% endif %}">
+        <i class="bi bi-people"></i> <span>Patients</span>
+      </a>
+      <a href="{% url 'admin_panel:appointments' %}" class="{% if active == 'appointments' %}active{% endif %}">
+        <i class="bi bi-calendar-check"></i> <span>Appointments</span>
+      </a>
+      <a href="{% url 'admin_panel:admissions' %}" class="{% if active == 'admissions' %}active{% endif %}">
+        <i class="bi bi-hospital"></i> <span>Admissions</span>
+      </a>
+      <div class="sidebar-section-label">MANAGEMENT</div>
+      <a href="{% url 'admin_panel:rooms' %}" class="{% if active == 'rooms' %}active{% endif %}">
+        <i class="bi bi-door-open"></i> <span>Rooms &amp; Beds</span>
+      </a>
+      <a href="{% url 'admin_panel:billing' %}" class="{% if active == 'billing' %}active{% endif %}">
+        <i class="bi bi-receipt"></i> <span>Billing</span>
+      </a>
+      <a href="{% url 'admin_panel:pharmacy' %}" class="{% if active == 'pharmacy' %}active{% endif %}">
+        <i class="bi bi-capsule"></i> <span>Pharmacy</span>
+      </a>
+      <a href="{% url 'admin_panel:reports' %}" class="{% if active == 'reports' %}active{% endif %}">
+        <i class="bi bi-bar-chart-line"></i> <span>Reports &amp; Stats</span>
+      </a>
+      <div class="sidebar-section-label">ACCOUNT</div>
+      <a href="{% url 'accounts:profile' %}"><i class="bi bi-gear"></i> <span>Settings</span></a>
+      <a href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="app-main">
+    <div class="app-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+      <div class="topbar-title">Hospital Reports &amp; Statistics</div>
+      <div class="topbar-actions d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i> Print Report
+        </button>
+        <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-danger">
+          <i class="bi bi-box-arrow-left"></i> Logout
+        </a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Page Header -->
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h4 class="fw-bold mb-1" style="color:#1e293b;">Operational Statistics &amp; Analytics</h4>
+          <p class="text-muted mb-0 small">Real-time performance indicators and operational metrics</p>
+        </div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+          <i class="bi bi-dot"></i> Live System Metrics
+        </span>
+      </div>
+
+      <!-- Key KPI Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small">Total Revenue</span>
+                <div class="rounded-2 p-2" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-currency-rupee fs-5"></i></div>
+              </div>
+              <div class="fs-3 fw-bold text-dark mb-1">₹{{ total_revenue }}</div>
+              <div class="small text-muted">Pending: <span class="fw-semibold text-warning">₹{{ pending_revenue }}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small">Bed Occupancy Rate</span>
+                <div class="rounded-2 p-2" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-hospital fs-5"></i></div>
+              </div>
+              <div class="fs-3 fw-bold text-dark mb-1">{{ occupancy_pct }}%</div>
+              <div class="small text-muted">{{ occupied_beds }} of {{ total_beds }} beds occupied</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small">Total Appointments</span>
+                <div class="rounded-2 p-2" style="background:#fef3c7;color:#d97706;"><i class="bi bi-calendar-event fs-5"></i></div>
+              </div>
+              <div class="fs-3 fw-bold text-dark mb-1">{{ total_appts }}</div>
+              <div class="small text-muted"><span class="text-success fw-semibold">{{ confirmed_appts }} confirmed</span> · <span class="text-warning fw-semibold">{{ pending_appts }} pending</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small">Active Inpatients</span>
+                <div class="rounded-2 p-2" style="background:#ede9fe;color:#7c3aed;"><i class="bi bi-door-open fs-5"></i></div>
+              </div>
+              <div class="fs-3 fw-bold text-dark mb-1">{{ total_admitted }}</div>
+              <div class="small text-muted"><span class="text-secondary">{{ total_discharged }} discharged to date</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Visual Analytics Section -->
+      <div class="row g-4 mb-4">
+        <!-- Bed Capacity & Occupancy Breakdown -->
+        <div class="col-12 col-lg-6">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold mb-0" style="color:#1e293b;"><i class="bi bi-pie-chart me-2 text-primary"></i>Bed Capacity Distribution</h6>
+              <span class="badge bg-primary-subtle text-primary">{{ available_beds }} Available</span>
+            </div>
+            <div class="card-body p-4">
+              <div class="mb-4">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>Overall Hospital Occupancy</span>
+                  <span class="fw-bold text-dark">{{ occupancy_pct }}%</span>
+                </div>
+                <div class="progress" style="height: 14px;">
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: {{ occupancy_pct }}%;" aria-valuenow="{{ occupancy_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+
+              <div class="row g-3 text-center">
+                <div class="col-4">
+                  <div class="p-3 rounded-2 bg-light">
+                    <div class="text-muted small mb-1">Total Beds</div>
+                    <div class="fs-4 fw-bold text-dark">{{ total_beds }}</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-3 rounded-2 bg-light">
+                    <div class="text-muted small mb-1">Occupied</div>
+                    <div class="fs-4 fw-bold text-primary">{{ occupied_beds }}</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-3 rounded-2 bg-light">
+                    <div class="text-muted small mb-1">Vacant / Ready</div>
+                    <div class="fs-4 fw-bold text-success">{{ available_beds }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-top">
+                <h6 class="small fw-bold text-muted mb-3">APPOINTMENT STATUS RATIO</h6>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>Confirmed Consultations</span>
+                  <span class="fw-bold text-success">{{ confirmed_appts }}</span>
+                </div>
+                <div class="progress mb-2" style="height: 8px;">
+                  <div class="progress-bar bg-success" style="width: 70%;"></div>
+                </div>
+
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>Pending Appointments</span>
+                  <span class="fw-bold text-warning">{{ pending_appts }}</span>
+                </div>
+                <div class="progress mb-2" style="height: 8px;">
+                  <div class="progress-bar bg-warning" style="width: 20%;"></div>
+                </div>
+
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>Cancelled</span>
+                  <span class="fw-bold text-danger">{{ cancelled_appts }}</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-danger" style="width: 10%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medical Staff by Department -->
+        <div class="col-12 col-lg-6">
+          <div class="card rounded-3 shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold mb-0" style="color:#1e293b;"><i class="bi bi-people me-2 text-primary"></i>Specialist Staff by Department</h6>
+              <span class="badge bg-info-subtle text-info">{{ total_doctors }} Active Specialists</span>
+            </div>
+            <div class="card-body p-4">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="small fw-semibold text-muted">Department</th>
+                      <th class="small fw-semibold text-muted text-center">Doctors</th>
+                      <th class="small fw-semibold text-muted text-end">Coverage Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for dept in departments_stat %}
+                    <tr>
+                      <td class="fw-semibold text-dark">{{ dept.department }}</td>
+                      <td class="text-center"><span class="badge bg-primary rounded-pill px-3">{{ dept.count }}</span></td>
+                      <td class="text-end"><span class="badge bg-success-subtle text-success">Active Service</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted text-center">No doctors registered yet.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pharmacy Inventory Status -->
+              <div class="mt-4 pt-3 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="small fw-bold text-muted mb-0">PHARMACY INVENTORY HEALTH</h6>
+                  {% if low_stock_count > 0 %}
+                  <span class="badge bg-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ low_stock_count }} Low Stock Alerts</span>
+                  {% else %}
+                  <span class="badge bg-success">Optimal Inventory</span>
+                  {% endif %}
+                </div>
+                <p class="small text-muted mb-0">
+                  Managing {{ total_medicines }} medicine formulations. Stock levels are automatically monitored with instant admin reorder alerts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Demographics & Blood Group Distribution -->
+      <div class="card rounded-3 shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0" style="color:#1e293b;"><i class="bi bi-droplet-half me-2 text-danger"></i>Patient Blood Group Demographics</h6>
+          <span class="badge bg-secondary-subtle text-secondary">{{ total_patients }} Registered Patients</span>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            {% for bg in blood_groups_stat %}
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+              <div class="p-3 border rounded-3 text-center bg-light">
+                <div class="badge bg-danger-subtle text-danger fs-6 mb-1">{{ bg.blood_group }}</div>
+                <div class="fs-4 fw-bold text-dark">{{ bg.count }}</div>
+                <div class="text-muted small">Patients</div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">No patient blood group data recorded.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+

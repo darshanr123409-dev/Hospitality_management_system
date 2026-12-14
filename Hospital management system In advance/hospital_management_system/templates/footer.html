@@ -1,0 +1,101 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Column 1: About -->
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-brand">
+          <span class="brand-icon"><i class="bi bi-plus-lg"></i></span>
+          <span>Hospital MS</span>
+        </div>
+        <p>
+          Providing compassionate, world-class healthcare with a commitment to excellence,
+          innovation, and patient-centered care. Your health is our top priority.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#" class="topbar-icon-btn" style="border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.65);"
+             title="Facebook" aria-label="Facebook">
+            <i class="bi bi-facebook"></i>
+          </a>
+          <a href="#" class="topbar-icon-btn" style="border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.65);"
+             title="Twitter" aria-label="Twitter">
+            <i class="bi bi-twitter-x"></i>
+          </a>
+          <a href="#" class="topbar-icon-btn" style="border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.65);"
+             title="LinkedIn" aria-label="LinkedIn">
+            <i class="bi bi-linkedin"></i>
+          </a>
+          <a href="#" class="topbar-icon-btn" style="border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.65);"
+             title="Instagram" aria-label="Instagram">
+            <i class="bi bi-instagram"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Column 2: Quick Links -->
+      <div class="col-lg-4 col-md-6">
+        <h5>Quick Links</h5>
+        <ul>
+          <li>
+            <a href="{% url 'home' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Home</a>
+          </li>
+          <li>
+            <a href="{% url 'admin_panel:doctors' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Our Doctors</a>
+          </li>
+          <li>
+            <a href="#"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Departments</a>
+          </li>
+          <li>
+            <a href="{% url 'admin_panel:patients' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Patient Admission</a>
+          </li>
+          <li>
+            <a href="{% url 'admin_panel:appointments' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Book Appointment</a>
+          </li>
+          <li>
+            <a href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Admin Dashboard</a>
+          </li>
+          <li>
+            <a href="{% url 'accounts:login' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Patient Login</a>
+          </li>
+          <li>
+            <a href="{% url 'accounts:signup' %}"><i class="bi bi-chevron-right me-1" style="font-size:0.7rem;color:#2563eb;"></i>Register</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Contact Info -->
+      <div class="col-lg-4 col-md-12">
+        <h5>Contact Information</h5>
+        <div class="footer-contact-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>123 Healthcare Avenue, Medical District,<br>New Delhi – 110 001, India</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="bi bi-telephone-fill"></i>
+          <span>+91 98765 43210<br>+91 11 2345 6789</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="bi bi-envelope-fill"></i>
+          <span>info@hospitalmanagementsystem.in<br>support@hospitalmanagementsystem.in</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="bi bi-clock-fill"></i>
+          <span>Emergency: 24 × 7 · 365 Days<br>OPD: Mon – Sat, 8:00 AM – 8:00 PM</span>
+        </div>
+      </div>
+
+    </div><!-- /row -->
+  </div><!-- /container -->
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <div class="container">
+      <span>
+        &copy; {% now "Y" %} Hospital Management System. All rights reserved. &nbsp;|&nbsp;
+        <a href="#" style="color:rgba(255,255,255,0.5); text-decoration:none;">Privacy Policy</a> &nbsp;|&nbsp;
+        <a href="#" style="color:rgba(255,255,255,0.5); text-decoration:none;">Terms of Service</a>
+      </span>
+    </div>
+  </div>
+
+</footer>

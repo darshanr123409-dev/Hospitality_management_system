@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block chrome %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<style>
+  body.app-page { background: #f0f4f8; font-family: 'DM Sans', sans-serif; }
+  .app-wrapper { display: flex; min-height: 100vh; }
+  .app-sidebar { width: 220px; min-width: 220px; background: #1e3a5f; color: #cbd5e1; display: flex; flex-direction: column; padding: 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; overflow-y: auto; }
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .sidebar-brand-icon { width: 32px; height: 32px; background: #2563eb; color: #fff; border-radius: 8px; display: grid; place-items: center; font-size: 20px; font-weight: 700; line-height: 1; }
+  .sidebar-brand-text { color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -.3px; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .sidebar-user-avatar { width: 36px; height: 36px; background: #10b981; color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .sidebar-user-name { color: #fff; font-weight: 600; font-size: 13px; line-height: 1.2; }
+  .sidebar-user-role { color: #94a3b8; font-size: 11px; }
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+  .sidebar-section-label { color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 10px 10px 4px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; color: #94a3b8; text-decoration: none; border-radius: 7px; font-size: 13px; margin-bottom: 2px; transition: all .15s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,.07); color: #e2e8f0; }
+  .sidebar-nav a.active { background: #2563eb; color: #fff; font-weight: 600; }
+  .sidebar-nav a i { font-size: 16px; width: 20px; text-align: center; }
+  .app-main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .app-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .app-topbar h5 { margin: 0; font-size: 16px; font-weight: 700; color: #1e293b; }
+  .page-body { padding: 28px; }
+  .profile-avatar-lg { width: 90px; height: 90px; background: #10b981; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
+  .info-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+  .info-item:last-child { border-bottom: none; }
+  .info-label { color: #64748b; font-size: 12px; width: 130px; flex-shrink: 0; }
+  .info-value { color: #1e293b; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-icon">+</span>
+      <span class="sidebar-brand-text">Hospital MS</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">P</div>
+      <div>
+        <div class="sidebar-user-name">Patient</div>
+        <div class="sidebar-user-role">Patient Portal</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">MY HEALTH</div>
+      <a href="{% url 'patients:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-house"></i> <span>Dashboard</span></a>
+      <a href="{% url 'patients:doctors' %}" class="{% if active == 'doctors' %}active{% endif %}"><i class="bi bi-person-badge"></i> <span>Our Doctors</span></a>
+      <a href="{% url 'patients:book_appointment' %}" class="{% if active == 'book' %}active{% endif %}"><i class="bi bi-calendar-plus"></i> <span>Book Appointment</span></a>
+      <a href="{% url 'patients:appointments' %}" class="{% if active == 'appointments' %}active{% endif %}"><i class="bi bi-calendar-check"></i> <span>My Appointments</span></a>
+      <a href="{% url 'patients:medical_records' %}" class="{% if active == 'records' %}active{% endif %}"><i class="bi bi-file-medical"></i> <span>Medical Records</span></a>
+      <a href="{% url 'patients:invoice' %}" class="{% if active == 'invoice' %}active{% endif %}"><i class="bi bi-receipt"></i> <span>My Invoice</span></a>
+      <div class="sidebar-section-label">ACCOUNT</div>
+      <a href="{% url 'patients:profile' %}" class="{% if active == 'profile' %}active{% endif %}"><i class="bi bi-person-circle"></i> <span>My Profile</span></a>
+      <a href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left"></i> <span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <div class="app-main">
+    <div class="app-topbar">
+      <h5><i class="bi bi-person-circle me-2 text-primary"></i>My Profile</h5>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-muted" style="font-size:13px;"><i class="bi bi-calendar3 me-1"></i>Tuesday, September 15, 2026</span>
+        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:34px;height:34px;background:#10b981;">P</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="mb-4">
+        <h4 class="fw-bold text-dark mb-1">My Profile</h4>
+        <p class="text-muted mb-0" style="font-size:14px;">View and update your personal information</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-lg-4">
+          <div class="bg-white rounded-3 shadow-sm p-4">
+            <div class="d-flex flex-column align-items-center text-center mb-4">
+              <div class="profile-avatar-lg mb-3">EM</div>
+              <h5 class="fw-bold mb-1">{{ patient.name|default:'Patient profile' }}</h5>
+              <span class="badge mb-2" style="background:#d1fae5;color:#059669;">Active Patient</span>
+              <p class="text-muted mb-0" style="font-size:13px;">Patient ID: P-{{ patient.id|default:'-' }}</p>
+            </div>
+            <hr>
+            <div class="info-item">
+              <i class="bi bi-droplet-fill text-danger" style="width:20px;"></i>
+              <div><div class="info-label">Blood Group</div><div class="info-value">{{ patient.blood_group|default:'Not set' }}</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-phone text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Mobile</div><div class="info-value">{{ patient.phone|default:'Not set' }}</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-envelope text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Email</div><div class="info-value">{{ patient.email|default:'Not set' }}</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-calendar text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Date of Birth</div><div class="info-value">March 14, 1992</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-gender-female text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Gender</div><div class="info-value">{{ patient.gender|default:'Not set' }}</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-geo-alt text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Address</div><div class="info-value">{{ patient.address|default:'Not set' }}</div></div>
+            </div>
+            <div class="info-item">
+              <i class="bi bi-person-badge text-primary" style="width:20px;"></i>
+              <div><div class="info-label">Doctor</div><div class="info-value">{{ patient.assigned_doctor.name|default:'Not assigned' }}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div class="col-lg-8">
+          <div class="bg-white rounded-3 shadow-sm p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Profile</h6>
+            <form method="post" action="{% url 'patients:profile' %}">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">First Name</label>
+                  <input type="text" name="name" class="form-control" value="{{ patient.name|default:'' }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Last Name</label>
+                  <input type="text" class="form-control" value="{{ patient.name|default:'' }}" disabled>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Email Address</label>
+                  <input type="email" name="email" class="form-control" value="{{ patient.email|default:'' }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Mobile Number</label>
+                  <input type="tel" name="phone" class="form-control" value="{{ patient.phone|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Date of Birth</label>
+                  <input type="date" class="form-control" value="1992-03-14">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Gender</label>
+                  <select name="gender" class="form-select">
+                    <option selected>{{ patient.gender|default:'Other' }}</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Blood Group</label>
+                  <select name="blood_group" class="form-select">
+                    <option selected>{{ patient.blood_group|default:'O+' }}</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Home Address</label>
+                  <input type="text" name="address" class="form-control" value="{{ patient.address|default:'' }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Emergency Contact Name</label>
+                  <input type="text" class="form-control" value="Carlos Martinez">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Emergency Contact Mobile</label>
+                  <input type="tel" name="emergency_contact" class="form-control" value="{{ patient.emergency_contact|default:'' }}">
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold" style="font-size:13px;">Known Allergies</label>
+                  <textarea name="allergies" class="form-control" rows="2" placeholder="List any known allergies...">{{ patient.allergies|default:'' }}</textarea>
+                </div>
+                <div class="col-12 d-flex gap-2 pt-2">
+                  <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2"></i>Save Changes</button>
+                  <button type="button" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-2"></i>Cancel</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
